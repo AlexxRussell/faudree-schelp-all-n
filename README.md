@@ -1,12 +1,13 @@
 # The three-colour Ramsey numbers of all paths
 
-Alexander J. D. Russell · [ORCID 0009-0005-1759-4460](https://orcid.org/0009-0005-1759-4460) · Version 1.0.0
+Alexander J. D. Russell · [ORCID 0009-0005-1759-4460](https://orcid.org/0009-0005-1759-4460) · Version 1.0.0 · [DOI 10.5281/zenodo.25371206](https://doi.org/10.5281/zenodo.25371206)
 
 [Read the paper](faudree_schelp_all_n.pdf) · [LaTeX source](faudree_schelp_all_n.tex) · [Deterministic supplement (ZIP)](faudree_schelp_all_n_supplement.zip) · [Citation metadata](ZENODO_METADATA.json)
 
 **Author:** Alexander J. D. Russell ([ORCID 0009-0005-1759-4460](https://orcid.org/0009-0005-1759-4460))
 **Citation:** A. J. D. Russell
 **Date:** 18 December 2026
+**Zenodo DOI (v1.0.0):** [10.5281/zenodo.25371206](https://doi.org/10.5281/zenodo.25371206) (Concept DOI: [10.5281/zenodo.25371205](https://doi.org/10.5281/zenodo.25371205))
 
 ## Main Theorem
 
