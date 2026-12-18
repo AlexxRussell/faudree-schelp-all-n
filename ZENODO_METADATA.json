@@ -1,0 +1,45 @@
+{
+  "title": "The three-colour Ramsey numbers of all paths",
+  "creators": [
+    {
+      "name": "Russell, Alexander J. D.",
+      "given_name": "Alexander J. D.",
+      "family_name": "Russell",
+      "orcid": "0009-0005-1759-4460"
+    }
+  ],
+  "resource_type": "Publication / Preprint",
+  "publication_date": "2026-12-18",
+  "version": "1.0.0",
+  "language": "English",
+  "publisher": "Zenodo",
+  "description": "We give a proof that every edge colouring of K_N with three colours, where N = 2(n - 1) + (n mod 2), contains a monochromatic path on n vertices, for every integer n >= 2. Together with the classical four-block construction this establishes R_3(P_n) = 2(n - 1) + (n mod 2) for all n >= 2, as conjectured by Faudree and Schelp in 1975. The proof is assembled from six disjoint ranges of n: orders 2 <= n <= 10 are known from the literature (including independent 2026 preprints for R_3(P_10) = 18 by Peter Graham and by Shao, Zhu, Xu, and Kosari); orders 11 <= n <= 18 and all n >= 651, together with the lower bound for n >= 4 and the reduction for n >= 16 to a one-colour inequality for saturated D-degenerate graphs, are proved in unmodified stock Lean 4.33.1 using only the standard axioms (propext, Classical.choice, Quot.sound); and the middle 632 orders 19 <= n <= 650 are settled by ordinary mathematical proofs whose finite parts are exact integer computations, replayed deterministically under both python3 -B and python3 -B -O (15/15 tasks passing with byte-identical output) by the self-contained 70-file supplement archive. The arguments for the middle ranges are not formalised in Lean and have not yet been examined by human referees.",
+  "keywords": [
+    "Ramsey number",
+    "paths",
+    "multicolour Ramsey number",
+    "three-colour Ramsey number",
+    "Faudree-Schelp conjecture",
+    "graph theory",
+    "Lean 4",
+    "computer-assisted proof"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/AlexxRussell/faudree-schelp-all-n/releases/tag/v1.0.0",
+      "relation": "isSupplementedBy",
+      "resource_type": "software",
+      "scheme": "url"
+    }
+  ],
+  "licenses": [
+    {
+      "id": "CC-BY-4.0",
+      "scope": "Manuscript and explanatory text"
+    },
+    {
+      "id": "MIT",
+      "scope": "Original verification code and companion data"
+    }
+  ]
+}

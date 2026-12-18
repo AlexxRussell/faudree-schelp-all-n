@@ -1,0 +1,522 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,booktabs,graphicx,microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\newsavebox{\MeasureBox}
+\newcommand{\fit}[1]{\sbox{\MeasureBox}{#1}%
+  \ifdim\wd\MeasureBox>\linewidth
+    \resizebox{\linewidth}{!}{\usebox{\MeasureBox}}%
+  \else\usebox{\MeasureBox}\fi}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\title[Three-colour Ramsey numbers of paths]{The three-colour Ramsey numbers of all paths}
+\author{Alexander J. D. Russell}
+\thanks{ORCID: \href{https://orcid.org/0009-0005-1759-4460}{0009-0005-1759-4460}}
+\date{18 December 2026}
+\subjclass[2020]{05C55, 05C38, 05C35}
+\keywords{Ramsey number, paths, multicolour Ramsey number, Faudree-Schelp conjecture, Lean 4}
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\hypersetup{pdftitle={The three-colour Ramsey numbers of all paths},pdfauthor={Alexander J. D. Russell},bookmarksnumbered=true}
+\begin{document}
+\begin{abstract}
+We give a proof that every edge colouring of $K_N$ with three colours, where
+$N=2(n-1)+(n\bmod 2)$, contains a monochromatic path on $n$ vertices, for every
+integer $n\ge 2$. Together with the classical construction this establishes
+$R_3(P_n)=2(n-1)+(n\bmod 2)$ for all $n\ge 2$, as conjectured by Faudree and
+Schelp in 1975. The proof is assembled from six disjoint ranges of $n$. The
+orders $n\le 10$ are known from the literature. The orders $11\le n\le 18$ and all $n\ge 651$ are
+proved in stock Lean~4.33.1, which also certifies a reduction of the case
+$n\ge 16$ to a one-colour inequality for saturated graphs. The remaining
+$632$ orders $19\le n\le 650$ are settled by ordinary mathematical arguments
+whose finite parts are exact integer computations, replayed deterministically by
+the programs in the supplement. We state precisely which parts are formally
+verified and which are not.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+For a graph $H$ the $r$-colour Ramsey number $R_r(H)$ is the least $N$ such
+that every colouring of the edges of $K_N$ with $r$ available colours contains
+a monochromatic copy of $H$. Here $P_n$ is the path on $n$ vertices, and copies
+are subgraphs, so chords among the chosen vertices are allowed. Gerencs\'er and
+Gy\'arf\'as~\cite{GG} proved $R_2(P_n)=n+\lfloor n/2\rfloor-1$. Faudree and
+Schelp~\cite{FS} conjectured that
+\begin{equation}\label{eq:main}
+R_3(P_n)=2(n-1)+(n\bmod 2)\qquad(n\ge 2),
+\end{equation}
+that is $2n-2$ for even $n$ and $2n-1$ for odd $n$. Gy\'arf\'as,
+Ruszink\'o, S\'ark\"ozy and Szemer\'edi~\cite{GRSS} proved \eqref{eq:main} for
+all sufficiently large $n$ by the regularity method, with an inexplicit
+threshold. The small values through $n=9$ are collected in Radziszowski's
+survey~\cite{Radz}; the value $R_3(P_{10})=18$ was established independently in
+2026 preprints by Graham~\cite{Graham} (using SAT refutations with a Lean~4
+formalisation of the reduction and certificate checks) and by Shao, Zhu, Xu and
+Kosari~\cite{Shao} (using structural reductions and finite computer checks).
+
+\begin{theorem}\label{thm:main}
+For every integer $n\ge 2$, $R_3(P_n)=2(n-1)+(n\bmod 2)$.
+\end{theorem}
+
+The lower bound is the classical block construction (Section~\ref{sec:lower}).
+For the upper bound the positive integers $n\ge 2$ are split into six disjoint
+ranges, listed in Table~\ref{tab:ranges}. Their sizes on $[2,650]$ are
+$9+8+8+72+552=649$, and Range~VI is $[651,\infty)$.
+
+\begin{table}[ht]
+\centering\small
+\caption{The six ranges of the upper bound.}\label{tab:ranges}
+\fit{\begin{tabular}{@{}lllr@{}}\toprule
+Range & Orders $n$ & Method & Count\\ \midrule
+I & $2\le n\le 10$ & literature \cite{Radz,Graham,Shao} & 9\\
+II & $11\le n\le 18$ & stock Lean 4.33.1, one development per order & 8\\
+III & $19,20,21,22,23,25,27,29$ & elementary proofs with exact checkers & 8\\
+IV & $24,26,28,30,\dots,94,96,98,100,102$ & one-colour domain $T_{11}$ and three-colour fixed point & 72\\
+V & $95,97,99,101$ and $103\le n\le 650$ & one-colour saturated inequality & 552\\
+VI & $n\ge 651$ & stock Lean 4.33.1 & all\\ \bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection*{Status of the argument}
+Ranges II and VI, the lower bound for $n\ge 4$, and the reduction of
+Section~\ref{sec:lean} are theorems of unmodified Lean~4.33.1 developments
+without \code{sorry}, \code{admit} or \code{native_decide} and without new
+axioms. Ranges III, IV and V are not formalised. They rest on ordinary proofs
+together with exact integer certificates. All certificates used in the final
+steps are replayed by the supplement under both \texttt{python3 -B} and
+\texttt{python3 -B -O} with byte-identical output. The arguments for Ranges III
+to V were developed with extensive help from AI systems and checked by blinded
+automated reviews, described in Section~\ref{sec:record}. They have not yet
+been examined by human referees, and we regard them as a preprint-level claim
+until that happens.
+
+\section{Notation}\label{sec:notation}
+
+Throughout, $n\ge 2$, $k=n-1$, $n=2r+\varepsilon$ with $\varepsilon\in\{0,1\}$,
+\[
+N=N(k)=2k+\varepsilon=2(n-1)+(n\bmod 2),\qquad D=r-1=\Big\lfloor\frac{k-1}{2}\Big\rfloor,\qquad F=\Big\lfloor\frac k2\Big\rfloor .
+\]
+Write $C(x)=x(x-1)/2$ for every integer $x$, so $C(x)\ge 0$ on $\mathbb Z$. For a
+graph $G$ put
+\[
+f_k(G)=\min_{X\subseteq V(G)}\bigl(k|X|+e(G-X)\bigr),\qquad L=C(k)+\Big\lfloor\frac{(1+\varepsilon)k-1}{3}\Big\rfloor .
+\]
+Since the floor is nonnegative for $k\ge1$, $L\ge C(k)$. The function $f_k$ is
+monotone under adding edges, and $f_k(G[W])\le f_k(G)$ for every
+$W\subseteq V(G)$. A \emph{smallest optimizer} of $G$ is a set $X$ attaining
+$f_k(G)$ of minimum size.
+
+In a colouring of $K_N$ with no monochromatic $P_n$, each colour has a unique
+connected component of order at least $N-2D>k$, its \emph{giant}. A giant $G$
+is \emph{expensive} if $f_k(G)\ge L+1$ and \emph{cheap} if $f_k(G)\le L$. A
+\emph{saturation} of a connected $P_n$-free graph $G$ is an edge-maximal
+$P_n$-free supergraph $Q$ on $V(G)$. Its \emph{coordinate} is $(k,z,a,s)$,
+where $s=|V(Q)|$, the circumference of $Q$ is $k-z$, and $a$ is the size of a
+smallest optimizer of $Q$. We write $d=N-s$ for the number of outsiders.
+
+\section{The lower bound}\label{sec:lower}
+
+\begin{proposition}\label{prop:lower}
+For every $n\ge 2$ there is a colouring of the edges of $K_{N-1}$ with three
+colours and no monochromatic $P_n$.
+\end{proposition}
+
+\begin{proof}
+For $n=2$ the graph $K_1$ has no edges. For $n=3$ colour the three perfect
+matchings of $K_4$ with distinct colours; every monochromatic component has two
+vertices. For $n\ge 4$ write $n=2r+\varepsilon$ with $r\ge 2$ and put
+$t=r-1+\varepsilon\ge 1$. Partition $N-1=r+3t$ vertices into blocks
+$V_0,V_1,V_2,V_3$ of sizes $r,t,t,t$. Colour all edges between $V_i$ and $V_j$
+with colour $0$ if $\{i,j\}\in\{\{0,1\},\{2,3\}\}$, with colour $1$ if
+$\{i,j\}\in\{\{0,2\},\{1,3\}\}$, and with colour $2$ if
+$\{i,j\}\in\{\{0,3\},\{1,2\}\}$, and colour the edges inside blocks
+arbitrarily. For each colour every block lies in exactly one of the two matched
+pairs of blocks, so every monochromatic component lies inside a pair of blocks
+of total size $r+t=n-1$ or $2t=n-2+\varepsilon\le n-1$.
+\end{proof}
+
+For $n\ge 4$ this is also the Lean theorem
+\code{TheoremMMain.referee_raw_r3_pn_lower_all_n}.
+
+\section{Formal results in Lean 4.33.1}\label{sec:lean}
+
+The formal statements use Mathlib's \code{SimpleGraph.multicolourRamsey} with
+\code{SimpleGraph.pathGraph} on $n$ vertices and $3$ colours, together with raw restatements
+for symmetric colourings $c\colon\mathrm{Fin}\,N\times\mathrm{Fin}\,N\to
+\mathrm{Fin}\,3$ and injective paths.
+
+\subsection{Orders 11 to 18}
+Each of the orders $12,\dots,18$ has its own development, with main theorems
+\code{r3_p12_eq_22}, \code{r3_p13_eq_25}, \code{r3_p14_eq_26},
+\code{r3_p15_eq_29}, \code{r3_p16_eq_30}, \code{r3_p17_eq_33} and
+\code{r3_p18_eq_34}. The order $11$ is the theorem of the companion
+development \code{R3P11Main}~\cite{RussellP11}. These values agree with \eqref{eq:main}.
+
+\subsection{\texorpdfstring{The reduction for $n\ge 16$}{The reduction for n at least 16}}
+For $n\ge 16$ let \emph{HweakRegimeBSat}$(n)$ be the statement: every finite
+simple connected graph $G$ on $s$ vertices, $k+1\le s\le N$, which is
+edge-maximal without $P_n$ and has empty $r$-core (equivalently, is
+$D$-degenerate), satisfies $f_k(G)\le L$.
+
+\begin{theorem}[Lean]\label{thm:reduction}
+Let $n\ge 16$.
+\begin{enumerate}
+\item If HweakRegimeBSat$(n)$ holds, then $R_3(P_n)=N$. This is the Lean
+theorem \code{RegimeAMain.faudree_schelp_reduced_to_saturated_regime_b}.
+\item In every colouring of $K_N$ with no monochromatic $P_n$, at least one
+giant is expensive (Theorem~M and \code{CaseBClosure.case_b_impossible}).
+\item A connected $P_n$-free graph on at most $N$ vertices with a nonempty
+$r$-core satisfies $f_k\le L$ (\code{RegimeAMain.regime_a_fk_bound_all_k}).
+Hence every saturation of an expensive giant is $D$-degenerate.
+\end{enumerate}
+\end{theorem}
+
+\subsection{The tail}
+\begin{theorem}[Lean]\label{thm:tail}
+For every $n\ge 651$, $R_3(P_n)=2(n-1)+(n\bmod 2)$
+(\code{AllNTailMain.faudree_schelp_all_n_from_651}).
+\end{theorem}
+
+\subsection{Source audit}
+The thirteen developments for the orders $12$ to $18$, the reduction and the
+tail contain $602$ Lean source files; the order-$11$ development is archived
+separately~\cite{RussellP11}. For this package we rescanned all of them with comments removed:
+none contains \code{sorry}, \code{admit}, \code{native_decide} or an
+\code{axiom} declaration. The developments were compiled with stock
+Lean~4.33.1~\cite{Lean} and Mathlib in the course of the earlier work; we did
+not rebuild them for this release.
+
+\section{The one-colour inequality and Range V}\label{sec:onecolour}
+
+\begin{theorem}\label{thm:regimeb}
+HweakRegimeBSat$(k+1)$ holds for every $k\ge 102$ and every even $k\ge 94$.
+\end{theorem}
+
+The proof is a sequence of stages, each an ordinary proof whose finite part is
+an exact integer computation. Each stage proves the inequality for all $k$
+above its threshold, without an upper limit. The first five stages give
+$k\ge 478$; $k\ge 376$ and even $k\ge 342$; $k\ge 226$; $k\ge 206$ and even
+$k\ge 194$; and $k\ge 174$ and even $k\ge 166$. Their arguments reduce a
+violation to a single two-connected block containing all longest cycles and
+then bound the price $f_k$ through rotation and Hall-type joining arguments,
+reserve sets of common neighbours, and a terminal restoration count. The
+documents and checkers are in the supplement under \code{proofs/sieve} and
+\code{sieve}. A further sequence of eight one-colour rounds closes all
+remaining $k\ge 102$ and even $k\ge 94$.
+
+By Theorem~\ref{thm:reduction}(1) and Theorem~\ref{thm:regimeb}, equality
+\eqref{eq:main} holds for $n\in\{95,97,99,101\}$ and every $n\ge 103$; in
+particular for all of Range~V. (The stage with threshold $478$ already covers
+every $n\ge 479$, so Ranges V and VI overlap and there is no gap at $650$.)
+
+For $15\le k\le 101$ the same one-colour methods do not prove the inequality
+outright. Instead they confine the possible coordinates.
+
+\begin{definition}
+A one-colour Tier~0 domain is a set $T$ of coordinates, together with prices
+$E(p)\ge 0$, such that every connected, $P_n$-free, path-saturated,
+$D$-degenerate graph $G$ on $s$ vertices, $\max(k+1,N-2D)\le s\le N$, with
+$f_k(G)\ge L+1$ has its coordinate $p$ in $T$ and satisfies $f_k(G)\le L+E(p)$.
+\end{definition}
+
+The rounds produce Tier~0 domains $T_8\supseteq T_9\supseteq T_{10}\supseteq
+T_{11}$ with $18{,}560$, $16{,}951$, $15{,}793$ and $14{,}652$ coordinates. Each
+removal and each price is justified by a pure one-colour proof tree; no
+three-colour information and no contraction height enters. $T_{11}$ is the
+positive-price projection of a price bank on $T_{10}$: $p\in T_{11}$ exactly
+when its certified price is positive. An empty fibre of $T_{11}$ at $k$ means
+that HweakRegimeBSat$(k+1)$ holds.
+
+\section{The three-colour fixed point and Range IV}\label{sec:threecolour}
+
+Fix $n$ in Range~IV, so $n\ge 24$ and $k\ge 23$, and suppose a colouring $\chi$
+of $K_N$ has no monochromatic $P_n$. By Theorem~\ref{thm:reduction} some giant,
+say the red one, is expensive and every saturation $Q$ of it is $D$-degenerate;
+its coordinate lies in $T_{11}$.
+
+\subsection{Saturated completions}
+Replace red on $V(Q)$ by $Q$ and complete the $d\le D$ red outsiders to a red
+clique $K_d$, deleting the overwritten edges from the other two colours. The
+result $\chi'$ again has no monochromatic $P_n$, its red giant is $Q$, and the
+blue and green graphs only lose edges. All structural arguments take place
+inside one such completion. Two facts about $Q$ are used throughout.
+
+\begin{lemma}\label{lem:S1}
+If $uv$ is a nonedge of $Q$ then $\deg_Q u+\deg_Q v\le s-2$, and $u,v$ have at
+most $D$ common neighbours.
+\end{lemma}
+
+\begin{proof}
+Adding $uv$ creates a path on $k+1$ vertices through $uv$; removing $uv$
+leaves disjoint paths $P_1$ ending at $u$ and $P_2$ starting at $v$ with
+$k+1$ vertices in total. Join their far ends through a new universal vertex
+$u_0$, obtaining a path $v_1=u,\dots,v_t=u_0,\dots,v_{k+2}=v$ whose two inner
+segments $S_1,S_2$ have $L_1+L_2=k-1$ vertices. A vertex off this path sees at
+most one of $u,v$, since otherwise there is a path on $k+2$ vertices. On $S_1$
+the adjacencies $v\sim v_i$ and $u\sim v_{i+1}$ exclude each other, since
+reversing $v_1\dots v_i$ would give a path on $k+1$ vertices in $Q$; for the same
+reason $v\not\sim v_{t-1}$ when $L_1\ge1$, and symmetrically on $S_2$. Hence
+$u$ and $v$ have at most $L_1$ neighbours on $S_1$ together, at most $L_2$ on
+$S_2$, and at most $s-k-1$ off the path, which gives the degree bound. Common
+neighbours lie in $S_1\cup S_2$, avoid the sites next to $u_0$ and are never
+consecutive, so there are at most $\lfloor L_1/2\rfloor+\lfloor L_2/2\rfloor\le
+D$ of them.
+\end{proof}
+
+\begin{lemma}\label{lem:S2}
+Let $A$ be a smallest optimizer of $Q$, $a=|A|$. Every $u\in A$ has at least
+$k+1$ neighbours outside $A$, every $v\notin A$ has $\deg_Q v\le k+a$, and $A$ is
+a clique. In one completion $\chi'$, smallest optimizers of different colours
+are disjoint.
+\end{lemma}
+
+\begin{proof}
+Removing $u$ from $A$ would not increase the price unless $u$ has at least
+$k+1$ neighbours outside $A$; adding $v$ would lower it if $v$ had more than $k$
+neighbours outside $A$. Two members of $A$ have degree sum at least
+$2k+2>s-2$, so by Lemma~\ref{lem:S1} they are adjacent. A vertex in optimizers
+of two colours would have at least $2k+2>N-1$ neighbours.
+\end{proof}
+
+The outsider sets $X_R,X_B,X_G$ of the three colours satisfy $|X_R|=d\le D$,
+and one of $|X_B|,|X_G|$ is at most $F$ and the other at most $2D$. Since
+$D+F+2D<N$, some vertex lies in no outsider set, and every vertex lies in at
+most two. If two outsider sets meet at $x$, then $x$ sees every vertex outside
+their union in the third colour, so the third outsider set lies in their union
+(the \emph{union rule}).
+
+\subsection{Contraction heights}
+For $k$ with $T_{11}$ nonempty at $k$, let $h_u(k)=1+\max\{N-s:(k,z,a,s)\in
+T_{11}\}$. These heights are computed from $T_{11}$ only, after $T_{11}$ is
+fixed. We call this ordering requirement WALL15; the supplement checks it with
+a guard that rejects any attempt to compute heights from a three-colour map.
+
+\begin{lemma}\label{lem:contraction}
+Let $G$ be a connected $P_n$-free graph on at most $N$ vertices and $W\subseteq
+V(G)$ with $|W|\le N-h_u(k)$. Then $f_k(G[W])\le L$.
+\end{lemma}
+
+\begin{proof}
+If $|W|\le k$ then $f_k(G[W])\le C(|W|)\le L$. Otherwise grow disjoint
+connected branch sets from the vertices of $W$ by breadth-first search until
+they cover $G$, and contract them. The quotient $H$ is connected, contains
+$G[W]$, and is $P_n$-free because a path in $H$ lifts to a path in $G$ with at
+least as many vertices. Let $H'$ be a saturation of $H$; then $f_k(G[W])\le
+f_k(H')$ and $k+1\le|V(H')|<\min s(T_{11,k})$. If $H'$ has a nonempty $r$-core,
+$f_k(H')\le L$ by Theorem~\ref{thm:reduction}(3). Otherwise $H'$ is
+$D$-degenerate. If $|V(H')|<N-2D=k+1+2\varepsilon$, then $\varepsilon=1$ and
+$|V(H')|\in\{k+1,k+2\}$, and Kopylov's theorem~\cite{Kopylov} bounds
+$e(H')$, hence $f_k(H')$, by $C(k)\le L$. Otherwise a price above $L$ would put
+the coordinate of $H'$ into $T_{11}$, although its order $|V(H')|$ is smaller
+than every order $s$ occurring in $T_{11}$ at $k$.
+\end{proof}
+
+\subsection{The base set and the iteration}
+Three earlier three-colour analyses produce maps $R_7, R_9, R_{10}$ of
+coordinates, each proved to contain the coordinate of every saturation of every
+expensive giant in every colouring without a monochromatic $P_n$. The base set
+is $T_{10}\cap R_7\cap R_9\cap R_{10}\cap T_{11}$; on Range~IV and the
+neighbouring orders it has $9{,}121$ coordinates. Every coordinate $p$ carries
+a price $E(p)$, the least of the certified one-colour prices and the
+contraction bound \code{multi_bound} evaluated at $h_u(k)$.
+
+The iteration keeps the invariant: \emph{for every colouring $\chi$ without a
+monochromatic $P_n$, every expensive colour $c$ and every saturation $Q_c$ of
+its giant, the coordinate $p_c$ of $Q_c$ is in the current set and $f_k(Q_c)\le
+L+E(p_c)$.} In one pass, for every coordinate $p$ of the current set, form the
+completion $\chi'$ realizing $p$ in red and classify the blue and green giants
+of $\chi'$ by price. Since red is expensive, the case of no expensive colour
+does not occur. With exactly one expensive colour the test
+\code{enhanced_r12} with both other colours cheap must fail, with two the test
+\code{paired_r12} must pass for some recorded coordinate of the second colour,
+and with three the tests \code{couple} and \code{parallel_r12} must pass for
+some unordered pair of recorded coordinates. If none of these alternatives is
+possible, $p$ is removed. All removals of one pass are made simultaneously,
+and the heights stay frozen. Because $\chi'$ is itself a colouring without a
+monochromatic $P_n$, the invariant applies to the other expensive giants of
+$\chi'$, so this step preserves the invariant. The tests are monotone in the
+price allowances, and each recorded coordinate of a colour is used with its own
+price.
+
+\subsection{The Round 12 tests}
+Each test is a necessary condition derived from Lemmas~\ref{lem:S1}
+and~\ref{lem:S2}, the union rule and edge counting against the three price
+budgets. The supplement contains the complete proofs in
+\code{proofs/r12/PROOFS_R12.md} together with the inherited lemmas, and the
+verbatim code. We list the main ingredients.
+\begin{enumerate}
+\item If the blue and green outsider sets meet outside $A$ when $d=0$, the
+residual green part outside $A$ is nonempty; this rests on a majority-row count
+using the codegree bound.
+\item When $d>0$ the outsider configurations fall into five exhaustive cases
+by the union rule, and in each case the residual nonred outsiders outside the
+optimizers either form at most one vertex or lie inside $X_R$, or the three
+outsider sets are pairwise disjoint.
+\item Edge counts on large sets of a saturated giant use $D$-degeneracy, a
+depth-first peeling of vertices off a longest cycle at cost at most
+$\lfloor(k-z)/2\rfloor$ per vertex, and an inherited rim deficit bound.
+\item Bipartite crossing graphs inside one giant are bounded through their
+longest cycle (Jackson's theorem~\cite{Jackson}), exterior cycle packing, row
+codegree tests and contact counts.
+\item Balanced $k\times k$ cuts are found by a Bondy-Chv\'atal closure
+argument~\cite{BC} and by peeling vertices of degree at most $D$, using that
+every induced subgraph of a connected $P_{k+1}$-free graph of order above $k$ on
+at least $k$ vertices has a vertex of degree at most $D$ (Dirac~\cite{Dirac}).
+\item With three expensive colours, a simultaneous count over the seven overlap
+regions of the three optimizers bounds the edges of the three completed graphs
+on a common vertex set.
+\end{enumerate}
+
+\begin{proposition}\label{prop:r12}
+Starting from the base set, the inherited Round~10 cascade reaches a fixed
+point with $6{,}486$ coordinates, and the Round~12 iteration then reaches a
+fixed point with $408$ coordinates, all on the orders
+$16,17,18,19,20,21,22,23,25,27,29$. The same fixed point is reached when the
+coordinates are processed in reverse order.
+\end{proposition}
+
+This is the computation \code{verify_r12_closure.py} in the supplement. The
+three Round~12 passes remove $6{,}075$, $3$ and $0$ coordinates.
+
+\begin{corollary}
+Equality \eqref{eq:main} holds for every $n$ in Range~IV.
+\end{corollary}
+
+\begin{proof}
+For $n$ in Range~IV the final set has no coordinate at $k=n-1$, which
+contradicts the invariant for any colouring of $K_N$ without a monochromatic
+$P_n$. Together with Proposition~\ref{prop:lower} this gives \eqref{eq:main}.
+\end{proof}
+
+\section{The elementary orders}\label{sec:elementary}
+
+The eight orders $19,20,21,22,23,25,27,29$ have direct proofs, each
+accompanied by an exact checker for its finite arithmetic. In each case one
+reduces to two colours with small outsider sets and analyses the possible
+cut sizes. For the odd orders all triples of cut parameters are excluded with a
+strict margin; for instance at $n=27$ the relevant edge bound is
+$558+2\cdot409=1376<1378=C(53)$ with $352$ residual triples and smallest gap
+$12$, and at $n=29$ it is $656+2\cdot469=1594<1596=C(57)$ with $442$ residual
+triples and smallest gap $6$. For $n=20$ and $n=22$ a small number of tight
+triples ($6$ and $7$) remain, and each is eliminated by repeatedly deleting a
+vertex of high degree in a linear-forest complement until a certified host
+graph on $29$ or $32$ vertices is reached. The proofs and checkers are in the
+supplement under \code{elementary}.
+
+\section{Verification record}\label{sec:record}
+
+\subsection{The supplement}
+The supplement \code{faudree_schelp_all_n_supplement.zip} contains $70$ files.
+Running \texttt{python3 -B run\_supplement.py} replays $15$ tasks, each under both
+\texttt{python3 -B} and \texttt{python3 -B -O}, and requires exit status $0$, empty
+standard error and byte-identical standard output; the harness itself prints
+identical output in both modes. The tasks are a checksum pass, the WALL15
+guards, the Round~12 closure, the seven elementary checkers and the five
+one-colour stage checkers. The data files and the Round~9, 10 and 12 modules
+are byte-for-byte copies of the research files, pinned by SHA-256.
+Table~\ref{tab:replay} lists the length and the first $16$ hexadecimal digits
+of the SHA-256 of each task's standard output, from a run on a fresh unpack.
+For the elementary and one-colour stage checkers these digests coincide with
+those of the same programs run in place in the research record.
+
+\begin{table}[ht]
+\centering\small
+\caption{Paired replay of the supplement from a fresh unpack.}\label{tab:replay}
+\begin{tabular}{@{}lrl@{}}\toprule
+Task & Bytes & SHA-256 of standard output (prefix)\\ \midrule
+checksums & 46 & \texttt{1b9c1b807d5de5d6}\\
+WALL15 guards & 174 & \texttt{4c117ee4fe48090c}\\
+Round 12 closure & 1083 & \texttt{8bdf071109356a2e}\\
+$P_{19}$ & 463 & \texttt{7d29af20da1d52c0}\\
+$P_{20}$ & 7155 & \texttt{47c77edfae8e8a49}\\
+$P_{21}$ & 694 & \texttt{2d35531b4a633ed0}\\
+$P_{22}$ & 257 & \texttt{e218f10941e61528}\\
+$P_{23}$ & 269 & \texttt{3d564d704d18e98f}\\
+$P_{25}$ & 278 & \texttt{fc43197015027479}\\
+$P_{27}$ and $P_{29}$ & 499 & \texttt{e5c9d3f587454868}\\
+stage $k\ge 478$ & 699 & \texttt{c969d24b9469fbf5}\\
+stage $k\ge 376$ & 12329 & \texttt{016381e091f66aad}\\
+stage $k\ge 226$ & 6623 & \texttt{76cf64a7c045b9b1}\\
+stage $k\ge 206$ & 14295 & \texttt{685fb6071c2a07ed}\\
+stage $k\ge 174$ & 21606 & \texttt{c10e77352cca1d42}\\ \bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Earlier stages}
+The production of $T_8,\dots,T_{11}$, the maps $R_7,R_9,R_{10}$ and the eight
+one-colour rounds behind Theorem~\ref{thm:regimeb} were replayed in the same
+paired mode from the full research record during the audit for this package
+($81$ tasks for $T_{10}$, $164$ for $T_{11}$, together with the window, map and
+history checkers), but are not repeated in the compact supplement, which takes
+their outputs as pinned inputs.
+
+\subsection{Blinded reviews}
+Two blinded review packets of at most $38{,}000$ bytes, one for the Round~12
+tests with the verbatim code and one for the assembly of all ranges, were
+submitted to Claude Opus~5.5 with all tools disabled. After several rounds of
+revision of the exposition both reviews returned an acceptance. Earlier
+rounds were reviewed in the same way. Further independent automated review and
+full Lean~4 formalisation of the middle ranges remain future work. Automated
+reviews of this kind are not a substitute for human refereeing.
+
+\section*{Acknowledgments and use of automated tools}
+The author directed the problem formulation, the overall strategy, the
+literature checks and the verification pipeline, and takes full responsibility
+for the content of this paper. Large language models and automated reasoning
+workflows (including OpenAI Codex/GPT, Anthropic Claude and Google Gemini
+systems) were used extensively for proof search, case analysis, writing of the
+certificate checkers, drafting, adversarial review and Lean~4 formalisation.
+The parts of the theorem covered by Lean (orders $11\le n\le 18$, $n\ge 651$,
+the lower bound for $n\ge 4$, and the $n\ge 16$ reduction) are checked by the
+unmodified Lean~4.33.1 kernel using only the standard axioms
+(\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}). The
+middle range $19\le n\le 650$ is not formally verified: it depends on ordinary
+proofs, much of them AI-assisted, and on exact deterministic computations that
+anyone can replay from the supplement.
+
+\begin{thebibliography}{12}
+\bibitem{BC} J. A. Bondy and V. Chv\'atal, \emph{A method in graph theory},
+Discrete Math. \textbf{15} (1976), 111--135.
+\bibitem{Dirac} G. A. Dirac, \emph{Some theorems on abstract graphs},
+Proc. London Math. Soc. (3) \textbf{2} (1952), 69--81.
+\bibitem{FS} R. J. Faudree and R. H. Schelp, \emph{Path Ramsey numbers in
+multicolorings}, J. Combin. Theory Ser. B \textbf{19} (1975), 150--160.
+\bibitem{GG} L. Gerencs\'er and A. Gy\'arf\'as, \emph{On Ramsey-type problems},
+Ann. Univ. Sci. Budapest. E\"otv\"os Sect. Math. \textbf{10} (1967), 167--170.
+\bibitem{Graham} P. Graham, \emph{The three-color Ramsey number of the
+10-vertex path}, Hexagon preprint
+\href{https://hexagonmath.org/2611.00877v1}{2611.00877} and Zenodo preprint
+(2026), \href{https://doi.org/10.5281/zenodo.23548858}{doi:10.5281/zenodo.23548858}
+(version~v10: \href{https://doi.org/10.5281/zenodo.24382551}{doi:10.5281/zenodo.24382551}).
+\bibitem{GRSS} A. Gy\'arf\'as, M. Ruszink\'o, G. N. S\'ark\"ozy and
+E. Szemer\'edi, \emph{Three-color Ramsey numbers for paths}, Combinatorica
+\textbf{27} (2007), 35--69.
+\bibitem{Jackson} B. Jackson, \emph{Cycles in bipartite graphs},
+J. Combin. Theory Ser. B \textbf{30} (1981), 332--342.
+\bibitem{Kopylov} G. N. Kopylov, \emph{Maximal paths and cycles in a graph},
+Dokl. Akad. Nauk SSSR \textbf{234} (1977), 19--21; English transl. Soviet
+Math. Dokl. \textbf{18} (1977), 593--596.
+\bibitem{Lean} L. de Moura and S. Ullrich, \emph{The Lean 4 theorem prover and
+programming language}, in: Automated Deduction, CADE 28, Lecture Notes in
+Comput. Sci. \textbf{12699}, Springer (2021), 625--635.
+\bibitem{Radz} S. P. Radziszowski, \emph{Small Ramsey numbers}, Electron. J.
+Combin., Dynamic Survey DS1, Revision~18 (2026).
+\bibitem{RussellP11} A. J. D. Russell, \emph{The three-colour Ramsey number of
+the eleven-vertex path}, Zenodo preprint (2026),
+\href{https://doi.org/10.5281/zenodo.25296294}{doi:10.5281/zenodo.25296294}.
+\bibitem{Shao} Z. Shao, E. Zhu, J. Xu and S. Kosari, \emph{The three-color
+Ramsey number of the ten-vertex path}, Zenodo preprint (2026),
+\href{https://doi.org/10.5281/zenodo.24520706}{doi:10.5281/zenodo.24520706}
+(reproducibility archive:
+\href{https://doi.org/10.5281/zenodo.23881576}{doi:10.5281/zenodo.23881576}).
+\end{thebibliography}
+\end{document}
