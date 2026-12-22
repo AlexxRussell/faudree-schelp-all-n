@@ -1,0 +1,17 @@
+[
+ {
+  "binding_name": "RefereeIndependentCheck.frozen_faudree_schelp_all_n_from_11",
+  "candidate_theorem": "(in RefereeIndependentCheck.lean)",
+  "target_type": "(in RefereeIndependentCheck.lean)"
+ },
+ {
+  "binding_name": "RefereeIndependentCheck.frozen_raw_upper_from_11",
+  "candidate_theorem": "(in RefereeIndependentCheck.lean)",
+  "target_type": "(in RefereeIndependentCheck.lean)"
+ },
+ {
+  "binding_name": "RefereeIndependentCheck.frozen_raw_lower_from_11",
+  "candidate_theorem": "(in RefereeIndependentCheck.lean)",
+  "target_type": "(in RefereeIndependentCheck.lean)"
+ }
+]

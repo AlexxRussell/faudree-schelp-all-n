@@ -9,11 +9,11 @@
     }
   ],
   "resource_type": "Publication / Preprint",
-  "publication_date": "2026-12-18",
-  "version": "1.0.0",
+  "publication_date": "2026-12-22",
+  "version": "1.1.0",
   "language": "English",
   "publisher": "Zenodo",
-  "description": "We give a proof that every edge colouring of K_N with three colours, where N = 2(n - 1) + (n mod 2), contains a monochromatic path on n vertices, for every integer n >= 2. Together with the classical four-block construction this establishes R_3(P_n) = 2(n - 1) + (n mod 2) for all n >= 2, as conjectured by Faudree and Schelp in 1975. The proof is assembled from six disjoint ranges of n: orders 2 <= n <= 10 are known from the literature (including independent 2026 preprints for R_3(P_10) = 18 by Peter Graham and by Shao, Zhu, Xu, and Kosari); orders 11 <= n <= 18 and all n >= 651, together with the lower bound for n >= 4 and the reduction for n >= 16 to a one-colour inequality for saturated D-degenerate graphs, are proved in unmodified stock Lean 4.33.1 using only the standard axioms (propext, Classical.choice, Quot.sound); and the middle 632 orders 19 <= n <= 650 are settled by ordinary mathematical proofs whose finite parts are exact integer computations, replayed deterministically under both python3 -B and python3 -B -O (15/15 tasks passing with byte-identical output) by the self-contained 70-file supplement archive. The arguments for the middle ranges are not formalised in Lean and have not yet been examined by human referees.",
+  "description": "We prove that every edge colouring of K_N with three colours, where N = 2(n - 1) + (n mod 2), contains a monochromatic path on n vertices for every integer n >= 11. Together with the classical four-block construction and the known values for 2 <= n <= 10 from the literature (with R_3(P_10) = 18 established independently in 2026 preprints by Peter Graham and by Shao, Zhu, Xu, and Kosari), this establishes R_3(P_n) = 2(n - 1) + (n mod 2) for all n >= 2, resolving the 1975 conjecture of Faudree and Schelp. Version 1.1.0 completes the unmodified stock Lean 4.33.1 formalisation for every order n >= 11, including all 632 middle orders 19 <= n <= 650 (39,041 modules in the closure of FaudreeSchelpAllN, rebuilt byte-identically from pinned sources across x86_64 and arm64, replayed module by module with stock LeanChecker.replayFromImports, with all 36 non-local Mathlib/core imports checked by leanchecker --fresh, and restated in RefereeIndependentCheck.lean depending solely on propext, Classical.choice, and Quot.sound). The release includes the 12-page PDF and LaTeX source, the complete compressed Lean 4.33.1 source and certification archive (faudree_schelp_all_n_lean_v1.1.0.tar.xz), and the 70-file deterministic Python supplement for the ordinary outline.",
   "keywords": [
     "Ramsey number",
     "paths",
@@ -22,11 +22,11 @@
     "Faudree-Schelp conjecture",
     "graph theory",
     "Lean 4",
-    "computer-assisted proof"
+    "formal verification"
   ],
   "related_identifiers": [
     {
-      "identifier": "https://github.com/AlexxRussell/faudree-schelp-all-n/releases/tag/v1.0.0",
+      "identifier": "https://github.com/AlexxRussell/faudree-schelp-all-n/releases/tag/v1.1.0",
       "relation": "isSupplementedBy",
       "resource_type": "software",
       "scheme": "url"
@@ -39,7 +39,7 @@
     },
     {
       "id": "MIT",
-      "scope": "Original verification code and companion data"
+      "scope": "Original Lean formalisation, verification code, and companion data"
     }
   ]
 }

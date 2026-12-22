@@ -1,0 +1,41 @@
+{
+ "files_sha256": "ef3af31ffb8bab9cb527d7ac40ad30cf55805cfe5434a66427bde717c18dbca8",
+ "started": "2026-12-22T14:06:14+0200",
+ "referee": {
+  "exit_code": 0,
+  "elapsed_sec": 143.555,
+  "peak_rss_mb": 5527.38,
+  "violation": null
+ },
+ "axioms": {
+  "RefereeIndependentCheck.frozen_faudree_schelp_all_n_from_11": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "RefereeIndependentCheck.frozen_raw_upper_from_11": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "RefereeIndependentCheck.frozen_raw_lower_from_11": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ "referee_stdout": "'RefereeIndependentCheck.frozen_faudree_schelp_all_n_from_11' depends on axioms: [propext, Classical.choice, Quot.sound]\n'RefereeIndependentCheck.frozen_raw_upper_from_11' depends on axioms: [propext, Classical.choice, Quot.sound]\n'RefereeIndependentCheck.frozen_raw_lower_from_11' depends on axioms: [propext, Classical.choice, Quot.sound]",
+ "referee_olean_sha": "23ace638b964e9fc823fb68340d6b331f484b7be331fd70c5dcbc365604a0180",
+ "stock_leanchecker_RefereeIndependentCheck": {
+  "exit_code": 0,
+  "elapsed_sec": 120.923,
+  "peak_rss_mb": 4941.22,
+  "violation": null
+ },
+ "stock_leanchecker_FaudreeSchelpAllN": {
+  "exit_code": 0,
+  "elapsed_sec": 90.486,
+  "peak_rss_mb": 5512.67,
+  "violation": null
+ }
+}
