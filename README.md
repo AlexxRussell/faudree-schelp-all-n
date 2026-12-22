@@ -1,14 +1,13 @@
 # The three-colour Ramsey numbers of all paths
 
-Alexander J. D. Russell · [ORCID 0009-0005-1759-4460](https://orcid.org/0009-0005-1759-4460) · Version 1.1.0 · [Concept DOI 10.5281/zenodo.25371205](https://doi.org/10.5281/zenodo.25371205)
+Alexander J. D. Russell · [ORCID 0009-0005-1759-4460](https://orcid.org/0009-0005-1759-4460) · Version 1.1.0 · [DOI 10.5281/zenodo.25542440](https://doi.org/10.5281/zenodo.25542440)
 
 [Read the paper](faudree_schelp_all_n.pdf) · [LaTeX source](faudree_schelp_all_n.tex) · [Frozen Lean check module](lean/RefereeIndependentCheck.lean) · [Deterministic supplement (ZIP)](faudree_schelp_all_n_supplement.zip) · [Citation metadata](ZENODO_METADATA.json)
 
 **Author:** Alexander J. D. Russell ([ORCID 0009-0005-1759-4460](https://orcid.org/0009-0005-1759-4460))
 **Citation:** A. J. D. Russell
 **Date:** 22 December 2026
-**Version:** `1.1.0` (superseding Version `1.0.0`, 18 December 2026, [DOI 10.5281/zenodo.25371206](https://doi.org/10.5281/zenodo.25371206))
-**Zenodo Concept DOI:** [10.5281/zenodo.25371205](https://doi.org/10.5281/zenodo.25371205)
+**Zenodo DOI (`v1.1.0`):** [10.5281/zenodo.25542440](https://doi.org/10.5281/zenodo.25542440) (Concept DOI: [10.5281/zenodo.25371205](https://doi.org/10.5281/zenodo.25371205); supersedes `v1.0.0`, 18 December 2026, [10.5281/zenodo.25371206](https://doi.org/10.5281/zenodo.25371206))
 
 ## Main Theorem
 
